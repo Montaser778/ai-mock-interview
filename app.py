@@ -7,7 +7,16 @@ st.set_page_config(page_title="Elite AI Interview Simulator", page_icon="💼")
 
 # --- العنوان الجديد الفخم وحقوق التطوير ---
 st.title("Elite AI Interview Simulator 🚀")
-st.caption("✨ Developed by AI & Machine Learning Engineer Montaser")
+st.markdown(
+    """
+    <div style='margin-top: -15px; margin-bottom: 25px;'>
+        <span style='font-size: 1.3rem; font-weight: 700; background: linear-gradient(90deg, #D4AF37, #FFDF73); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);'>
+            ✨ Developed by AI & Machine Learning Engineer Montaser
+        </span>
+    </div>
+    """, 
+    unsafe_allow_html=True
+)
 
 # Initialize session state variables
 if "setup_complete" not in st.session_state:
