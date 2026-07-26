@@ -4,7 +4,10 @@ from streamlit_js_eval import streamlit_js_eval
 
 # Setting up the Streamlit page configuration
 st.set_page_config(page_title="Streamlit Mock Interview", page_icon="💬")
-st.title("Chatbot Interviewer (Powered by Groq)")
+
+# --- التعديل الأول: تغيير العنوان وإضافة حقوق التطوير ---
+st.title("Chatbot Interviewer")
+st.caption("✨ Developed by AI & Machine Learning Engineer Montaser")
 
 # Initialize session state variables
 if "setup_complete" not in st.session_state:
@@ -17,10 +20,6 @@ if "chat_complete" not in st.session_state:
     st.session_state.chat_complete = False
 if "messages" not in st.session_state:
     st.session_state.messages = []
-
-# Helper functions to update session state
-def complete_setup():
-    st.session_state.setup_complete = True
 
 def show_feedback():
     st.session_state.feedback_shown = True
@@ -74,9 +73,14 @@ if not st.session_state.setup_complete:
         index=("Amazon", "Meta", "Udemy", "365 Company", "Nestle", "LinkedIn", "Spotify").index(st.session_state["company"])
     )
 
-    # Button to complete setup
-    if st.button("Start Interview", on_click=complete_setup):
-        st.write("Setup complete. Starting interview...")
+    # --- التعديل الثاني: التحقق من البيانات قبل بدء المقابلة ---
+    if st.button("Start Interview"):
+        # نتحقق من أن الحقول النصية غير فارغة
+        if not st.session_state["name"].strip() or not st.session_state["experience"].strip() or not st.session_state["skills"].strip():
+            st.error("⚠️ Please fill out your Name, Experience, and Skills to start the interview.")
+        else:
+            st.session_state.setup_complete = True
+            st.rerun() # تحديث الصفحة للانتقال لواجهة المحادثة
 
 # Interview phase
 if st.session_state.setup_complete and not st.session_state.feedback_shown and not st.session_state.chat_complete:
@@ -86,7 +90,7 @@ if st.session_state.setup_complete and not st.session_state.feedback_shown and n
     # Initialize Groq client
     client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
-    # Setting Groq model (Using Llama 3 70B for high quality responses)
+    # Setting Groq model
     if "groq_model" not in st.session_state:
         st.session_state["groq_model"] = "llama3-70b-8192"
 
@@ -124,7 +128,6 @@ if st.session_state.setup_complete and not st.session_state.feedback_shown and n
                         stream=True,
                     )
                     
-                    # Custom stream handler for Groq in Streamlit
                     response = st.write_stream((chunk.choices[0].delta.content or "") for chunk in stream)
                     
                 st.session_state.messages.append({"role": "assistant", "content": response})
