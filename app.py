@@ -93,8 +93,9 @@ if st.session_state.setup_complete and not st.session_state.feedback_shown and n
 
     client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
+    # استخدام النموذج النشط والحديث
     if "groq_model" not in st.session_state:
-        st.session_state["groq_model"] = "llama3-70b-8192"
+        st.session_state["groq_model"] = "llama-3.3-70b-versatile"
 
     if not st.session_state.messages:
         st.session_state.messages = [{
@@ -105,10 +106,8 @@ if st.session_state.setup_complete and not st.session_state.feedback_shown and n
                         f"at {st.session_state['company']}. Ask one question at a time and keep it concise.")
         }]
 
-    # Display chat messages with custom professional avatars
     for message in st.session_state.messages:
         if message["role"] != "system":
-            # تخصيص الأيقونة حسب المرسل: المستخدم يظهر بأيقونة 💻 والمساعد يظهر بأيقونة 👔
             avatar_icon = "💻" if message["role"] == "user" else "👔"
             with st.chat_message(message["role"], avatar=avatar_icon):
                 st.markdown(message["content"])
@@ -152,7 +151,7 @@ if st.session_state.feedback_shown:
 
     try:
         feedback_completion = feedback_client.chat.completions.create(
-            model="llama3-70b-8192",
+            model="llama-3.3-70b-versatile",
             messages=[
                 {"role": "system", "content": "You are an evaluation tool. Provide a score from 1 to 10 and detailed feedback."},
                 {"role": "user", "content": f"Evaluate this interview:\n{conversation_history}"}
