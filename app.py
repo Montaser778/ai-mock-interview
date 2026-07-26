@@ -3,10 +3,10 @@ from groq import Groq
 from streamlit_js_eval import streamlit_js_eval
 
 # Setting up the Streamlit page configuration
-st.set_page_config(page_title="Streamlit Mock Interview", page_icon="💬")
+st.set_page_config(page_title="Elite AI Interview Simulator", page_icon="💼")
 
-# --- التعديل الأول: تغيير العنوان وإضافة حقوق التطوير ---
-st.title("Chatbot Interviewer")
+# --- العنوان الجديد الفخم وحقوق التطوير ---
+st.title("Elite AI Interview Simulator 🚀")
 st.caption("✨ Developed by AI & Machine Learning Engineer Montaser")
 
 # Initialize session state variables
@@ -73,14 +73,13 @@ if not st.session_state.setup_complete:
         index=("Amazon", "Meta", "Udemy", "365 Company", "Nestle", "LinkedIn", "Spotify").index(st.session_state["company"])
     )
 
-    # --- التعديل الثاني: التحقق من البيانات قبل بدء المقابلة ---
+    # التحقق من البيانات قبل بدء المقابلة
     if st.button("Start Interview"):
-        # نتحقق من أن الحقول النصية غير فارغة
         if not st.session_state["name"].strip() or not st.session_state["experience"].strip() or not st.session_state["skills"].strip():
             st.error("⚠️ Please fill out your Name, Experience, and Skills to start the interview.")
         else:
             st.session_state.setup_complete = True
-            st.rerun() # تحديث الصفحة للانتقال لواجهة المحادثة
+            st.rerun()
 
 # Interview phase
 if st.session_state.setup_complete and not st.session_state.feedback_shown and not st.session_state.chat_complete:
@@ -90,9 +89,9 @@ if st.session_state.setup_complete and not st.session_state.feedback_shown and n
     # Initialize Groq client
     client = Groq(api_key=st.secrets["GROQ_API_KEY"])
 
-    # Setting Groq model
+    # Setting Groq model to the latest Llama 3.1
     if "groq_model" not in st.session_state:
-        st.session_state["groq_model"] = "llama3-70b-8192"
+        st.session_state["groq_model"] = "llama-3.1-70b-versatile"
 
     # Initializing the system prompt for the chatbot
     if not st.session_state.messages:
@@ -126,6 +125,7 @@ if st.session_state.setup_complete and not st.session_state.feedback_shown and n
                             for m in st.session_state.messages
                         ],
                         stream=True,
+                        max_tokens=1024  # حل مشكلة BadRequestError
                     )
                     
                     response = st.write_stream((chunk.choices[0].delta.content or "") for chunk in stream)
@@ -155,7 +155,7 @@ if st.session_state.feedback_shown:
 
     # Generate feedback using the stored messages
     feedback_completion = feedback_client.chat.completions.create(
-        model="llama3-70b-8192",
+        model="llama-3.1-70b-versatile",
         messages=[
             {"role": "system", "content": """You are a helpful tool that provides feedback on an interviewee performance.
              Before the Feedback give a score of 1 to 10.
@@ -165,7 +165,8 @@ if st.session_state.feedback_shown:
              Give only the feedback do not ask any additional questions.
               """},
             {"role": "user", "content": f"This is the interview you need to evaluate. Keep in mind that you are only a tool. And you shouldn't engage in any conversation: {conversation_history}"}
-        ]
+        ],
+        max_tokens=1024 # ضمان عدم حدوث أخطاء عند تقييم المقابلة
     )
 
     st.write(feedback_completion.choices[0].message.content)
